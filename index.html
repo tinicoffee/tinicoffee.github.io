@@ -1,13 +1,52 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Huée Tini - Xem món, tích điểm</title>
 <meta name="description" content="Cứ 50.000đ được 1 dấu. 8 dấu tặng 1 ly nước, 24 dấu tặng 1 ly giữ nhiệt.">
 <meta property="og:title" content="Huée Tini - Xem món, tích điểm">
 <meta property="og:description" content="Cứ 50.000đ được 1 dấu. 8 dấu tặng 1 ly nước, 24 dấu tặng 1 ly giữ nhiệt.">
-<meta http-equiv="refresh" content="0;url=https://script.google.com/macros/s/AKfycbxGS9nYjFtURxxNhgfeGwMb_73hSJu9Ms0qbc7B_tHKbicwx0UR_fFUBTe5xZD2htaS/exec">
-<script>location.replace("https://script.google.com/macros/s/AKfycbxGS9nYjFtURxxNhgfeGwMb_73hSJu9Ms0qbc7B_tHKbicwx0UR_fFUBTe5xZD2htaS/exec")</script>
-<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#ffe79a;color:#17501c;font:600 20px sans-serif;text-align:center">
-<p>Đang mở app Tini…<br><br><a href="https://script.google.com/macros/s/AKfycbxGS9nYjFtURxxNhgfeGwMb_73hSJu9Ms0qbc7B_tHKbicwx0UR_fFUBTe5xZD2htaS/exec" style="color:#c8141f">Bấm vào đây nếu chưa tự mở</a></p>
-</html>
+</head>
+<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#ffe89a;color:#17501c;font:600 20px sans-serif;text-align:center">
+<p id="cho">Đang mở app Tini…</p>
+<script>
+// App nằm ở Google Apps Script. Trang này chỉ tải app về chạy tại đây, để máy khách nhớ được đăng nhập.
+// Sửa app thì sửa bên Apps Script, không cần sửa trang này.
+(function () {
+  var APP = 'https://script.google.com/macros/s/AKfycbxGS9nYjFtURxxNhgfeGwMb_73hSJu9Ms0qbc7B_tHKbicwx0UR_fFUBTe5xZD2htaS/exec';
+  function goi(f, a) {
+    return fetch(APP, { method: 'POST', body: JSON.stringify({ f: f, a: a }) }).then(function (r) { return r.json(); })
+      .then(function (r) { if ('err' in r) throw new Error(r.err); return r.ok; });
+  }
+  function chay(ok, no) {
+    return new Proxy({}, { get: function (_, k) {
+      if (k === 'withSuccessHandler') return function (f) { return chay(f, no); };
+      if (k === 'withFailureHandler') return function (f) { return chay(ok, f); };
+      return function () { goi(k, [].slice.call(arguments)).then(ok, no); };
+    } });
+  }
+  var rong = function () {};
+  window.TINI_WEB = true;
+  window.google = { script: { history: {
+    push: function (s) { history.pushState(s, ''); },
+    setChangeHandler: function (h) { addEventListener('popstate', function (e) { h({ state: e.state }); }); }
+  } } };
+  Object.defineProperty(google.script, 'run', { get: function () { return chay(rong, rong); } });
+  function hien(h) {
+    h = h.replace('<head>', '<head><title>Huée Tini</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffe89a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Huée Tini">');
+    if (/[?&]menu=1/.test(location.search)) h = h.replace("const MO=''", "const MO='mon'");
+    document.open(); document.write(h); document.close();
+  }
+  var cu = '';
+  try { cu = localStorage.getItem('tini-trang') || ''; } catch (e) {}
+  if (cu) hien(cu);
+  goi('trang', []).then(function (h) {
+    if (h === cu) return;
+    try { localStorage.setItem('tini-trang', h); } catch (e) {}
+    if (!cu) hien(h);
+  }).catch(function () {
+    if (!cu) document.getElementById('cho').innerHTML = 'Mạng đang chậm.<br><br><a style="color:#c8141f" href="' + APP + '">Bấm vào đây để mở app</a>';
+  });
+})();
+</script>
+</body></html>
