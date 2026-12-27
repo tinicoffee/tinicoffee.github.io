@@ -39,7 +39,7 @@
   }
   var cu = '';
   try { cu = localStorage.getItem('tini-trang') || ''; } catch (e) {}
-  if (cu) hien(cu);
+  if (cu) { document.getElementById('cho').textContent = ''; setTimeout(function () { hien(cu); }, 0); }   // chờ trang này đọc xong, không thì hai trang dính vào nhau
   goi('trang', []).then(function (h) {
     if (h === cu) return;
     try { localStorage.setItem('tini-trang', h); } catch (e) {}
